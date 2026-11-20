@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connect 4</title>
+<meta name="description" content="Play Connect 4 locally with a friend or against the computer. Four bot levels from casual to a perfect solver.">
+<meta name="theme-color" content="#f2ebdb">
+<meta property="og:title" content="Connect 4">
+<meta property="og:description" content="Same-screen 2 player or vs computer, from casual to a perfect solver.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232450c8'/%3E%3Ccircle cx='22' cy='22' r='10' fill='%23e23a3a'/%3E%3Ccircle cx='42' cy='22' r='10' fill='%23f5b301'/%3E%3Ccircle cx='22' cy='42' r='10' fill='%23f5b301'/%3E%3Ccircle cx='42' cy='42' r='10' fill='%23e23a3a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to board</a>
+<div class="page">
+  <header class="topbar">
+    <div class="title-block">
+      <span class="logo" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="y"></i><i class="r"></i></span>
+      <div>
+        <h1>Connect 4</h1>
+        <p class="subtitle">Same-screen showdowns. Four bots, from generous to perfect.</p>
+      </div>
+    </div>
+    <div class="scoreboard" aria-label="Scoreboard">
+      <div class="score red" id="scoreBoxRed"><span class="dot dot-red"></span><span id="scoreRed">0</span><span class="score-label">Red</span></div>
+      <div class="score draws" id="scoreBoxDraws"><span id="scoreDraws">0</span><span class="score-label">Draws</span></div>
+      <div class="score yellow" id="scoreBoxYellow"><span class="dot dot-yellow"></span><span id="scoreYellow">0</span><span class="score-label">Yellow</span></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel" aria-label="Game setup">
+      <h2>Setup</h2>
+
+      <fieldset>
+        <legend>Mode</legend>
+        <label class="radio"><input type="radio" name="mode" value="2p" checked> <span>Two players</span></label>
+        <label class="radio"><input type="radio" name="mode" value="bot"> <span>Vs computer</span></label>
+      </fieldset>
+
+      <div id="botOptions" class="hidden">
+        <label class="field">
+          <span>Bot level</span>
+          <select id="difficulty">
+            <option value="easy">Easy (learn the ropes)</option>
+            <option value="medium" selected>Medium (even game)</option>
+            <option value="hard">Hard (wins most games)</option>
+            <option value="impossible">Impossible (perfect solver)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Your color</span>
+          <select id="humanColor">
+            <option value="1" selected>Red</option>
+            <option value="2">Yellow</option>
+          </select>
+        </label>
+        <p class="note" id="impossibleNote">Medium is an even match. Expect to win about half your games.</p>
+      </div>
+
+      <div id="twoPOptions">
+        <label class="field">
+          <span>First move</span>
+          <select id="starter2p">
+            <option value="1" selected>Red starts</option>
+            <option value="2">Yellow starts</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="botStarterRow" class="hidden">
+        <label class="field">
+          <span>First move</span>
+          <select id="starterBot">
+            <option value="human" selected>You start</option>
+            <option value="bot">Computer starts</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button id="startBtn" class="btn primary" type="button">Start game</button>
+        <button id="resetScoresBtn" class="btn ghost" type="button">Reset scores</button>
+      </div>
+    </section>
+
+    <section class="board-section" aria-label="Board">
+      <div class="scene" aria-hidden="true">
+        <div class="scene-glow"></div>
+        <div class="scene-ring scene-ring-back"></div>
+        <div class="scene-ring scene-ring-front"></div>
+        <span class="scene-label scene-label-top">TACTICAL FIELD / 07 COLUMNS</span>
+        <span class="scene-label scene-label-side">CONNECT / FOUR</span>
+      </div>
+      <div class="status-row"><span id="turnDot" class="turn-dot" aria-hidden="true"></span><div id="status" class="status" role="status" aria-live="polite">Press Start game to play.</div></div>
+      <div id="columnBar" class="column-bar" role="group" aria-label="Choose a column"></div>
+      <div id="board" class="board" tabindex="-1" aria-label="Connect 4 board"></div>
+      <div class="controls">
+        <button id="undoBtn" class="btn ghost" type="button">Undo</button>
+        <button id="hintBtn" class="btn ghost" type="button">Hint</button>
+        <button id="restartBtn" class="btn ghost" type="button">Restart round</button>
+      </div>
+      <p class="note">Tip: Red always moves first in a new round unless you change it above. Use Hint to see what the solver would play here.</p>
+    </section>
+  </main>
+
+  <section class="manifesto" aria-label="About the game">
+    <p class="section-kicker">A classic, rebuilt for the screen</p>
+    <h2>Every move changes the geometry.</h2>
+    <div class="manifesto-grid">
+      <p>Connect 4 looks simple until the board starts to close in. Read the angles, control the center, and make the next drop feel inevitable.</p>
+      <div class="rule-list">
+        <span>01 <b>Read the board</b></span>
+        <span>02 <b>Hold the center</b></span>
+        <span>03 <b>Finish the line</b></span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>Connect 4 is solved (Allis and Allen, 1988; Tromp, 1995): the first player wins with perfect play by opening in the center. Impossible runs a proof search over that solved line with a solver-verified opening book, so it never misses a forced win and never allows one.</p>
+  </footer>
+</div>
+
+<script src="ai.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
