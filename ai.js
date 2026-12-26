@@ -30,7 +30,6 @@
   var ORDER = [3, 2, 4, 1, 5, 0, 6];
   var WIN_SCORE = 1000000;
 
-  /* ---------------- shared array-board helpers ---------------- */
 
   function legalMoves(board) {
     var out = [];
@@ -154,7 +153,6 @@
     return s + "|" + player + "|" + depth;
   }
 
-  /* ---------------- heuristic searcher (Medium / Hard) ---------------- */
 
   function Searcher(timeLimitMs) {
     this.tt = new Map();
@@ -242,7 +240,7 @@
     return { col: bestCol, score: bestScore, scores: scores };
   };
 
-  /* ---------------- bitboard perfect solver (Impossible) ----------------
+  /*
    * Bit layout (Pons convention): bit = col * 7 + rowFromBottom, one sentinel
    * row per column. Win test is four shift-and chains. Search scores are pure
    * game theory, no heuristics: win at total t discs scores +(PW - t),
@@ -471,7 +469,6 @@
     return { col: fcol, status: "unknown", score: null, timedOut: true, nodes: ps.nodes };
   }
 
-  /* ---------------- opening book (solver-verified lines) ---------------- */
 
   /* P2 reply to a single opening disc in column c (0-indexed). */
   var BOOK_P2_REPLY = { 0: 1, 1: 2, 2: 2, 3: 3, 4: 1, 5: 4, 6: 3 };
@@ -510,7 +507,6 @@
     return null;
   }
 
-  /* ---------------- difficulty levels ---------------- */
 
   var EASY_WEIGHTS = [1, 2, 3, 4, 3, 2, 1];
 
